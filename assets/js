@@ -1,0 +1,74 @@
+// Clients JavaScript
+
+// Show add client modal
+function showAddClientModal() {
+    document.getElementById('addClientModal').style.display = 'block';
+}
+
+// Close modal
+document.querySelector('.close').onclick = function() {
+    document.getElementById('addClientModal').style.display = 'none';
+}
+
+// Show other field when Other is selected
+function showOtherField() {
+    var otherField = document.getElementById('referral_other');
+    otherField.style.display = 'block';
+    otherField.required = true;
+}
+
+// Hide other field when other options are selected
+document.querySelectorAll('input[name="referral"]').forEach(function(radio) {
+    radio.addEventListener('change', function() {
+        if (this.value !== 'Other') {
+            var otherField = document.getElementById('referral_other');
+            otherField.style.display = 'none';
+            otherField.required = false;
+            otherField.value = '';
+        }
+    });
+});
+
+// Export clients to Excel
+function exportClients() {
+    var table = document.querySelector('.data-table');
+    var rows = table.querySelectorAll('tr');
+    var csvContent = "data:text/csv;charset=utf-8,";
+    
+    // Add headers
+    csvContent += "BDE Gym System - Clients Report\n";
+    csvContent += "Generated: " + new Date().toLocaleString() + "\n\n";
+    
+    // Process table
+    rows.forEach(function(row, index) {
+        var cols = row.querySelectorAll(index === 0 ? 'th' : 'td');
+        var rowData = [];
+        cols.forEach(function(col) {
+            rowData.push('"' + col.textContent.replace(/"/g, '""') + '"');
+        });
+        csvContent += rowData.join(",") + "\n";
+    });
+    
+    // Download
+    var encodedUri = encodeURI(csvContent);
+    var link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "clients_" + new Date().toISOString().split('T')[0] + ".csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// Real-time search
+var searchTimeout;
+document.querySelector('input[name="search"]').addEventListener('keyup', function(e) {
+    clearTimeout(searchTimeout);
+    var searchValue = this.value;
+    
+    searchTimeout = setTimeout(function() {
+        if (searchValue.length > 0 || searchValue.length === 0) {
+            // Auto submit form for search
+            e.target.form.submit();
+        }
+    }, 500);
+});
